@@ -1,0 +1,2 @@
+hyperliquid-python-sdk==0.24.1
+aihf==2.7.2

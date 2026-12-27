@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Money bot desk</title>
+<meta name="claude:search" content="A practice trading desk where nine small bots rate crypto, stocks and gold every minute, argue ideas down, size them and log every trade with pretend money. Shows two funds side by side, a balance chart, market scores, open trades, a desk log and a daily report. A control-room style dashboard, also called a paper trading bot or hedge fund simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#22272b);--ink:light-dark(#111417,#f2f4f5);--soft:light-dark(#4d565e,#a9b3bb);--line:light-dark(#c3cad0,#3a4147);--red:light-dark(#e8251a,#f0483d);--blue:light-dark(#2a78d6,#3987e5);--grey:light-dark(#7b858d,#8c969e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:24px}h2{font-size:20px;margin-bottom:12px}
+main,header{max-width:1240px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-bottom:0}
+header p{margin:0;color:var(--soft);flex:1 1 240px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#stop{background:#d71f14;border-color:#d71f14;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+section{background:var(--panel);border-radius:4px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font-size:clamp(52px,12vw,92px);margin:20px 0 8px;font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.steps div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}
+.steps b{grid-row:span 2}.steps i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px;margin-top:4px}
+.steps span{font-size:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--soft)}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right}.scroll{overflow-x:auto}
+.meter{position:relative;height:8px;background:var(--line);border-radius:4px;margin-top:7px;min-width:90px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:4px}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+#log{max-height:420px;overflow:auto}
+#log div{display:grid;grid-template-columns:68px 74px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+#log time{color:var(--soft)}
+#chart{display:block;width:100%;height:260px;touch-action:pan-y}
+#chart text{font:13px Inter,system-ui,sans-serif;fill:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:8px}
+.key i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+#tip{min-height:21px;font-size:14px;color:var(--soft)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}dt{font-size:14px;color:var(--soft)}dd{margin:0;font:600 26px "Inter Tight",Inter,sans-serif}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+[hidden]{display:none!important}
+@media(min-width:900px){main{grid-template-columns:repeat(12,minmax(0,1fr))}.a{grid-column:span 5}.b{grid-column:span 7}.c{grid-column:span 6}.w{grid-column:span 12}}
+</style>
+</head>
+<body>
+<header><h1>Money bot</h1><p id="mode">Loading</p><button id="stop">Stop trading</button></header>
+<main>
+  <section class="a">
+    <div class="row" role="group" aria-label="Fund"><button id="f-post" aria-pressed="true">The post's (10x)</button><button id="f-careful" aria-pressed="false">Careful</button></div>
+    <p class="big" id="balance">$1,000</p>
+    <p id="change" style="margin:0"></p>
+    <p class="note" id="about"></p>
+    <div class="row" id="demo" hidden style="margin-top:16px"><button id="pause">Pause</button><button id="fast" aria-pressed="false">Fast</button><button id="again">New market</button><p class="note" style="flex-basis:100%">The first market was picked because both funds trade in it. Every new one is random.</p></div>
+  </section>
+  <section class="b"><h2>What happened to every idea</h2><div class="steps" id="steps"></div></section>
+  <section class="w"><h2>Balance over time</h2>
+    <div class="key"><span><i style="background:var(--red)"></i>The post's</span><span><i style="background:var(--blue)"></i>Careful</span><span><i style="background:var(--grey)"></i>Just holding everything</span></div>
+    <svg id="chart" role="img" aria-label="Balance of both funds against holding every market"></svg><div id="tip"></div>
+    <details><summary>Show as a table</summary><div class="scroll"><table id="ctable"></table></div></details></section>
+  <section class="c"><h2>Market scores</h2><div class="scroll"><table id="markets"></table></div>
+    <p class="note">Score = (volume + buyer share + trend) / 3. Above 0.70 goes to GUARD, below 0.40 is dropped, anything between waits.</p></section>
+  <section class="c"><h2>Open trades</h2><div id="open"></div><h2 style="margin-top:24px">Today</h2><dl id="today"></dl><p class="note" id="worst"></p></section>
+  <section class="c"><h2>Desk log</h2><div class="row" role="group" aria-label="Log filter" style="margin-bottom:12px"><button id="l-all" aria-pressed="true">Everything</button><button id="l-trades" aria-pressed="false">Trades only</button></div><div id="log" tabindex="0"></div></section>
+  <section class="c"><h2>Closed trades</h2><div class="scroll"><table id="trades"></table></div></section>
+  <section class="c"><h2>The team</h2><div class="scroll"><table id="team"></table></div></section>
+  <section class="c"><h2>Daily reports</h2><div class="scroll"><table id="days"></table></div>
+    <p class="note">Days are counted in UTC. Costs assumed per side: 0.045% for crypto, 0.09% for stocks and gold, plus 0.02% for a slightly worse price. At 10x that is about 1.3% to 2.2% of the balance per round trip, on top of the 3% lost at a stop.</p></section>
+</main>
+<script src="engine.js"></script>
+<script src="feed.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
